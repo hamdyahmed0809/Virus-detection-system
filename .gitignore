@@ -32,8 +32,7 @@ desktop.ini
 ~$*.docx
 ~$*.pptx
 
-# Personal reports & presentations (kept locally only)
-Final report Hamdy 23512010.docx
-virus detection system 23512010.pptx
-docs/Virus_Detection_System_Illustrated_Docs.docx
-proposal/AI_Powered_Malware_Detection_Response_Proposal.docx
+# Personal reports, presentations & archives (kept locally only)
+*.docx
+*.pptx
+*.zip

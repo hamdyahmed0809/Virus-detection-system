@@ -1,6 +1,6 @@
-# Virus Detection System
+# Virus detection system
 
-A full-stack **Virus Detection System** for scanning **PE (Win32 / Win64)** and **PDF** files using machine learning and deep learning models, featuring a FastAPI web dashboard, quarantine management, incident tracking, and automated PDF reporting.
+A full-stack **Virus detection system** for scanning **PE (Win32 / Win64)** and **PDF** files using machine learning and deep learning models, featuring a FastAPI web dashboard, quarantine management, incident tracking, and automated PDF reporting.
 
 ---
 
