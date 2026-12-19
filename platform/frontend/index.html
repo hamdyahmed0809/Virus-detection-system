@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virus detection system</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Auth Screen -->
+  <div id="login-view" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-row">
+        <div class="brand-shield">VDS</div>
+        <div>
+          <h1>Virus detection system</h1>
+          <p class="muted">Static File Security &amp; Threat Response</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="mode-login-btn" class="btn btn-primary sm full">Log In</button>
+        <button type="button" id="mode-signup-btn" class="btn btn-ghost sm full">Sign Up</button>
+      </div>
+
+      <!-- Log In Form -->
+      <form id="login-form" class="stack" autocomplete="off">
+        <label class="field">
+          <span>Username or Email</span>
+          <input id="login-username" type="text" placeholder="Enter username or email" autocomplete="off" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="login-password" type="password" placeholder="••••••••" autocomplete="new-password" required />
+        </label>
+        <button type="submit" class="btn btn-primary full">Log In</button>
+        <div id="login-error" class="error-msg hidden"></div>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="stack hidden" autocomplete="off">
+        <label class="field">
+          <span>Username</span>
+          <input id="signup-username" type="text" placeholder="Choose a username" minlength="3" autocomplete="off" required />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input id="signup-email" type="email" placeholder="name@example.com" autocomplete="off" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="signup-password" type="password" placeholder="At least 6 characters" minlength="6" autocomplete="new-password" required />
+        </label>
+        <button type="submit" class="btn btn-primary full">Sign Up</button>
+        <div id="signup-error" class="error-msg hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-shield sm">VDS</div>
+        <div>
+          <div class="brand-title">Virus detection system</div>
+          <div id="sidebar-sub" class="brand-sub">User Security Portal</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="overview">Dashboard</button>
+        <button class="nav-item" data-tab="scanner">File Scanner</button>
+        <button class="nav-item" data-tab="details">Analysis Details</button>
+        <button class="nav-item" data-tab="reports">Reports</button>
+        <button class="nav-item" data-tab="blocklist">Blocked Files</button>
+        <button class="nav-item hidden" data-admin-only="true" data-tab="incidents">
+          <span>Threat &amp; Incident Management</span>
+          <span id="nav-incident-badge" class="nav-count hidden">0</span>
+        </button>
+        <button class="nav-item hidden" data-admin-only="true" data-tab="quarantine">Quarantine Center</button>
+        <button class="nav-item hidden" data-admin-only="true" data-tab="governance">Audit Logs &amp; Administration</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <span id="user-name">-</span>
+          <span id="user-role" class="badge role">-</span>
+        </div>
+        <div class="footer-actions">
+          <button id="profile-btn" type="button" class="btn btn-ghost sm full">Profile</button>
+          <button id="logout-btn" type="button" class="btn btn-ghost sm full">Log Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Dashboard</h2>
+          <p id="page-subtitle" class="muted">Overview of file scans and protection status.</p>
+        </div>
+        <div class="topbar-meta">
+          <span class="pill-ok">PDF Scanner: Ready</span>
+          <span class="pill-ok">PE Scanner: Ready</span>
+        </div>
+      </header>
+
+      <!-- Dashboard Tab -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid" id="overview-kpis"></div>
+
+        <div id="dash-middle-grid" class="dash-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Scan Verdict Distribution</h3>
+              <span class="muted">Classification summary</span>
+            </div>
+            <div id="verdict-bars" class="bar-stack"></div>
+          </div>
+
+          <div id="dash-users-card" class="card hidden">
+            <div class="card-head">
+              <h3>Platform User Accounts</h3>
+              <span class="muted">Registered users &amp; activity</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>USERNAME</th>
+                    <th>EMAIL</th>
+                    <th>ROLE</th>
+                    <th>SCANS</th>
+                    <th>LAST LOGIN</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-users-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="dash-bottom-grid" class="dash-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Recent Scans</h3>
+              <button class="btn btn-ghost sm" onclick="switchTab('scanner')">Scan File &rarr;</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr id="recent-scans-head"></tr>
+                </thead>
+                <tbody id="recent-scans-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="dash-incidents-card" class="card hidden">
+            <div class="card-head">
+              <h3>Recent Incidents</h3>
+              <button class="btn btn-ghost sm" onclick="switchTab('incidents')">Review Queue &rarr;</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>FILE</th>
+                    <th>VERDICT</th>
+                    <th>SEVERITY</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-incidents-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- File Scanner Tab -->
+      <section id="tab-scanner" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Upload File for Security Scan</h3>
+            <span class="muted">Supported: Windows PE (.exe, .dll, .sys) and PDF (.pdf) · Max 25 MB</span>
+          </div>
+          <div id="quick-dropzone" class="dropzone">
+            <p>Drag &amp; drop a file here or browse from your device</p>
+            <input id="quick-file-input" type="file" hidden />
+            <div class="scan-upload-bar center">
+              <button id="quick-browse-btn" type="button" class="btn btn-primary">Select File</button>
+            </div>
+          </div>
+          <div class="scan-upload-bar top-gap">
+            <input id="scan-file-input" type="file" />
+            <button id="scan-submit-btn" type="button" class="btn btn-primary">Analyze File</button>
+          </div>
+          <div id="scan-status" class="status-msg hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Scan History</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr id="all-scans-head"></tr>
+              </thead>
+              <tbody id="all-scans-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analysis Details Tab -->
+      <section id="tab-details" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Select Scan Record</h3>
+            <select id="details-scan-select"></select>
+          </div>
+        </div>
+
+        <div id="details-empty" class="card hidden">
+          <p class="muted">No scans yet. Upload a file in File Scanner to view analysis details.</p>
+        </div>
+
+        <div id="scan-result-panel" class="hidden">
+          <div id="res-status-banner" class="verdict-banner">
+            <div>
+              <strong id="res-status-title">-</strong>
+              <p id="res-status-message" class="muted">-</p>
+            </div>
+            <span id="res-verdict-badge" class="badge">-</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3 id="res-filename">-</h3>
+                <span class="muted">File Summary</span>
+              </div>
+              <div class="meta-grid">
+                <div><span class="muted">True Format</span><strong id="res-format">-</strong></div>
+                <div><span class="muted">Extension Check</span><strong id="res-ext-check">-</strong></div>
+                <div class="admin-metric hidden"><span class="muted">Risk Score</span><strong id="res-risk">-</strong></div>
+                <div class="admin-metric hidden"><span class="muted">Confidence / Diff</span><strong id="res-conf">-</strong></div>
+                <div class="span-2"><span class="muted">SHA-256</span><code id="res-sha256">-</code></div>
+                <div class="span-2"><span class="muted">Handling Status</span><strong id="res-action">-</strong></div>
+              </div>
+              <div class="card-actions action-group">
+                <a id="res-pdf-link" class="btn btn-primary" href="#" target="_blank">Download PDF Report</a>
+                <div id="res-block-controls" class="action-group">
+                  <span id="res-block-badge" class="badge">-</span>
+                  <button id="res-block-toggle-btn" type="button" class="btn sm">-</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Analysis Reasons &amp; Recommended Solutions</h3>
+                <span class="muted">Findings &amp; guidance</span>
+              </div>
+              <div class="findings-block">
+                <div class="sub-label">Reasons:</div>
+                <ul id="res-reasons-list" class="clean-list"></ul>
+                <div class="sub-label">Recommended Actions / Solutions:</div>
+                <ol id="res-actions-list" class="clean-list"></ol>
+              </div>
+            </div>
+          </div>
+
+          <div id="res-admin-diagnostics" class="grid-2 top-gap hidden">
+            <div class="card">
+              <div class="card-head">
+                <h3>Model Breakdown</h3>
+                <span class="muted">Administrator forensics view</span>
+              </div>
+              <div id="res-model-bars" class="bar-stack"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Static Indicators</h3>
+                <span class="muted">PE / PDF structural details</span>
+              </div>
+              <div id="res-static-list" class="kv-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports Tab -->
+      <section id="tab-reports" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Security Analysis Reports</h3>
+            <span class="muted">Downloadable PDF reports for completed scans</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>FILE</th>
+                  <th>TYPE</th>
+                  <th>VERDICT</th>
+                  <th>HANDLING</th>
+                  <th>DATE</th>
+                  <th>REPORT</th>
+                </tr>
+              </thead>
+              <tbody id="reports-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- All Users: Self-Service File Block / Unblock Control -->
+      <section id="tab-blocklist" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>File Block &amp; Unblock Control</h3>
+            <span class="muted">Admin controls global blocks; users manage their own personal blocklist</span>
+          </div>
+          <form id="user-blocklist-file-form" class="inline-form">
+            <input id="user-block-file-input" type="file" required />
+            <input id="user-block-file-reason" type="text" placeholder="Reason (optional)" />
+            <button type="submit" class="btn btn-danger sm">Block File</button>
+          </form>
+          <form id="user-blocklist-form" class="inline-form">
+            <input id="user-block-sha" type="text" placeholder="64-char SHA-256" maxlength="64" required />
+            <input id="user-block-reason" type="text" placeholder="Reason" required />
+            <button type="submit" class="btn btn-primary sm">Block Hash</button>
+          </form>
+          <div id="user-blocklist-feedback" class="status-msg hidden"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>File / SHA-256</th><th>Status</th><th>Reason</th><th>By</th><th>Control</th></tr>
+              </thead>
+              <tbody id="user-blocklist-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Only: Threat & Incident Management -->
+      <section id="tab-incidents" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Threat &amp; Incident Management</h3>
+            <span class="muted">Review suspicious files and decide Safe or Malicious</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>FILE</th>
+                  <th>USER</th>
+                  <th>VERDICT</th>
+                  <th>SEVERITY</th>
+                  <th>STATUS</th>
+                  <th>REVIEWER</th>
+                  <th>ADMIN DECISION</th>
+                </tr>
+              </thead>
+              <tbody id="incidents-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Only: Quarantine Center -->
+      <section id="tab-quarantine" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Quarantine Center</h3>
+            <span class="muted">Isolated outside web root · Admin approval required</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>FILE</th>
+                  <th>USER</th>
+                  <th>SHA-256</th>
+                  <th>VERDICT</th>
+                  <th>STATUS</th>
+                  <th>APPROVAL</th>
+                  <th>ADMIN ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="quarantine-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Only: Audit Logs & Administration -->
+      <section id="tab-governance" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>File &amp; Hash Blocklist Control</h3>
+              <span class="muted">Block or unblock files directly by upload or SHA-256</span>
+            </div>
+            <form id="blocklist-file-form" class="inline-form">
+              <input id="block-file-input" type="file" required />
+              <input id="block-file-reason" type="text" placeholder="Reason (optional)" />
+              <button type="submit" class="btn btn-danger sm">Block File</button>
+            </form>
+            <form id="blocklist-form" class="inline-form">
+              <input id="block-sha" type="text" placeholder="64-char SHA-256" maxlength="64" required />
+              <input id="block-reason" type="text" placeholder="Reason" required />
+              <button type="submit" class="btn btn-primary sm">Block Hash</button>
+            </form>
+            <div id="blocklist-feedback" class="status-msg hidden"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>File / SHA-256</th><th>Status</th><th>Reason</th><th>By</th><th>Control</th></tr>
+                </thead>
+                <tbody id="blocklist-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Audit Trail</h3>
+              <span class="muted">Logins, registrations, password changes &amp; admin decisions</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Actor</th><th>Action</th><th>Target</th><th>Outcome</th><th>Time</th></tr>
+                </thead>
+                <tbody id="audit-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- User Profile & Change Password Modal -->
+  <div id="profile-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>Account Profile</h3>
+        <button id="profile-close-btn" type="button" class="btn btn-ghost sm">Close</button>
+      </div>
+      <div class="kv-list">
+        <div class="kv-row"><span>Username</span><strong id="prof-username">-</strong></div>
+        <div class="kv-row"><span>Email</span><strong id="prof-email">-</strong></div>
+        <div class="kv-row"><span>Full Name</span><strong id="prof-fullname">-</strong></div>
+        <div class="kv-row"><span>Role</span><strong id="prof-role">-</strong></div>
+        <div class="kv-row"><span>Total Scans</span><strong id="prof-scans">0</strong></div>
+        <div class="kv-row"><span>Last Login</span><strong id="prof-last-login">-</strong></div>
+        <div class="kv-row"><span>Member Since</span><strong id="prof-created">-</strong></div>
+      </div>
+
+      <div class="modal-divider"></div>
+      <h4 class="modal-subhead">Change Password</h4>
+      <form id="change-password-form" class="stack">
+        <label class="field">
+          <span>Current Password</span>
+          <input id="cp-current" type="password" placeholder="Enter current password" required />
+        </label>
+        <label class="field">
+          <span>New Password</span>
+          <input id="cp-new" type="password" placeholder="At least 6 characters" minlength="6" required />
+        </label>
+        <label class="field">
+          <span>Confirm New Password</span>
+          <input id="cp-confirm" type="password" placeholder="Re-enter new password" minlength="6" required />
+        </label>
+        <button type="submit" class="btn btn-primary sm full">Update Password</button>
+        <div id="cp-msg" class="hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=20261216"></script>
+</body>
+</html>

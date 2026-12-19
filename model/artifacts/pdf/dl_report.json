@@ -1,0 +1,89 @@
+{
+  "dl_mlp": {
+    "device": "cuda",
+    "train_sec": 29.61,
+    "inference_ms_per_sample": 0.0036,
+    "test": {
+      "threshold": 0.5,
+      "roc_auc": 0.978092,
+      "pr_auc": 0.984599,
+      "f1": 0.94797,
+      "precision": 0.986309,
+      "recall": 0.9125,
+      "fpr": 0.012667,
+      "tpr_at_1pct_fpr": 0.893667,
+      "tpr_at_0_1pct_fpr": 0.679833,
+      "brier_score": 0.045643,
+      "confusion_matrix": {
+        "tn": 11848,
+        "fp": 152,
+        "fn": 1050,
+        "tp": 10950
+      }
+    },
+    "test_calibrated": {
+      "threshold": 0.5,
+      "roc_auc": 0.975997,
+      "pr_auc": 0.983039,
+      "f1": 0.953239,
+      "precision": 0.982317,
+      "recall": 0.925833,
+      "fpr": 0.016667,
+      "tpr_at_1pct_fpr": 0.854667,
+      "tpr_at_0_1pct_fpr": 0.0,
+      "brier_score": 0.045389,
+      "confusion_matrix": {
+        "tn": 11800,
+        "fp": 200,
+        "fn": 890,
+        "tp": 11110
+      }
+    },
+    "challenge": {
+      "detection_rate_at_0_5": 0.563975,
+      "combined_with_test_benign": {
+        "threshold": 0.5,
+        "roc_auc": 0.822488,
+        "pr_auc": 0.609428,
+        "f1": 0.622344,
+        "precision": 0.69419,
+        "recall": 0.563975,
+        "fpr": 0.016667,
+        "tpr_at_1pct_fpr": 0.479503,
+        "tpr_at_0_1pct_fpr": 0.0,
+        "brier_score": 0.036881,
+        "confusion_matrix": {
+          "tn": 11800,
+          "fp": 200,
+          "fn": 351,
+          "tp": 454
+        }
+      }
+    }
+  },
+  "ensemble_ml_dl": {
+    "weights": {
+      "best_ml": 0.7,
+      "dl_mlp": 0.3
+    },
+    "disagreement_rate_ge_0_35": 0.056333,
+    "test": {
+      "threshold": 0.5,
+      "roc_auc": 0.988763,
+      "pr_auc": 0.991667,
+      "f1": 0.956875,
+      "precision": 0.993717,
+      "recall": 0.922667,
+      "fpr": 0.005833,
+      "tpr_at_1pct_fpr": 0.9295,
+      "tpr_at_0_1pct_fpr": 0.7305,
+      "brier_score": 0.036654,
+      "confusion_matrix": {
+        "tn": 11930,
+        "fp": 70,
+        "fn": 928,
+        "tp": 11072
+      }
+    }
+  }
+}

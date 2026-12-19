@@ -1,0 +1,8 @@
+{
+  "features": {
+    "GeneralFileInfo": true,
+    "ByteHistogram": true,
+    "ByteEntropyHistogram": true,
+    "StringExtractor": true
+  }
+}
