@@ -98,23 +98,22 @@ git clone https://github.com/hamdyahmed0809/Virus-detection-system.git
 cd Virus-detection-system
 ```
 
-### 2. Create a virtual environment and install dependencies
+### Option A — Automatic one-click setup (Windows)
+
+Just double-click **`Start_Virus_Detection_System.bat`**:
+- If `.venv` already exists, the server launches immediately and opens the browser.
+- On a new PC (no `.venv` yet), it checks for **Python 3.11+**, creates `.venv`, installs `platform/requirements.txt` (including `signify==0.7.1`), `thrember` (EMBER2024), and **PyTorch (CPU)** automatically, saves a completion marker (`.venv/.vds_setup_done`), and then launches the app.
+
+> First run on a new PC requires **Python 3.11+** (with *Add python.exe to PATH* checked) and an internet connection. Subsequent runs start offline in seconds.
+
+### Option B — Manual setup
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r platform\requirements.txt
-```
-
-> Make sure the inference/ML dependencies required by your model artifacts (such as `numpy`, `scikit-learn`, `joblib`, `lightgbm`, `torch`, and `pefile` / `thrember`) are also installed in `.venv` if running live scans.
-
-### 3. Run the application
-
-**Windows (one-click):**
-Double-click `Start_Virus_Detection_System.bat`
-
-**Or via terminal:**
-```powershell
+pip install "https://github.com/FutureComputing4AI/EMBER2024/archive/refs/heads/main.zip"
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe platform\launch.py
 ```
 
